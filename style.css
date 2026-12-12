@@ -1,0 +1,19 @@
+*{box-sizing:border-box}body{margin:0;font-family:'Courier New',monospace;background:#0e1620;color:#d7e6f2}
+header{padding:24px 5vw 4px;display:flex;gap:15px;align-items:center;max-width:780px;margin:auto}
+.logo{width:54px;height:54px}h1{margin:0;font-size:clamp(22px,4vw,34px)}
+.badge{background:#35c48d;color:#0e1620;font:700 12px Arial;padding:3px 10px;border-radius:11px;vertical-align:middle}
+main{max-width:780px;margin:auto;padding:18px 5vw 48px}
+.panel{background:#16222f;border:1px solid #2b3f52;border-radius:14px;padding:24px}
+.field{display:flex;gap:9px}.field input{flex:1;padding:15px;border-radius:9px;border:1px solid #3a556e;background:#0b121b;color:#fff;font-size:17px;font-family:inherit;min-width:0}
+.field button{background:#22364a;color:#d7e6f2;border:1px solid #3a556e;border-radius:9px;padding:0 17px;font-weight:700;cursor:pointer}
+.meter{height:16px;background:#0b121b;border-radius:9px;overflow:hidden;margin:18px 0 8px}
+.meter i{display:block;height:100%;width:0;background:#c0392b;transition:width .25s,background .25s}
+#verdict{font-size:20px;font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.box{background:#0b121b;border:1px solid #24384c;border-radius:11px;padding:16px}
+.box b.big{display:block;font-size:26px;color:#35c48d;margin-top:5px}
+ul{list-style:none;padding:0;margin:16px 0 0;line-height:2}
+li{color:#7e96ab}li.pass{color:#35c48d}li::before{content:"[ ] "}li.pass::before{content:"[x] "}
+.warn{color:#ffb35c;min-height:22px;font-weight:700}
+.privacy{background:#12291f;border-left:4px solid #35c48d;padding:13px 16px;border-radius:0 9px 9px 0;font-family:Arial;font-size:14px;line-height:1.55;margin-top:20px}
+footer{text-align:center;padding:24px;color:#6f8aa3;font:13px Arial}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
