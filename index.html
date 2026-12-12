@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#10 Password Strength Checker — Beginner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Courier New',monospace;background:#0e1620;color:#d7e6f2}
+header{padding:24px 5vw 4px;display:flex;gap:15px;align-items:center;max-width:780px;margin:auto}
+.logo{width:54px;height:54px}h1{margin:0;font-size:clamp(22px,4vw,34px)}
+.badge{background:#35c48d;color:#0e1620;font:700 12px Arial;padding:3px 10px;border-radius:11px;vertical-align:middle}
+main{max-width:780px;margin:auto;padding:18px 5vw 48px}
+.panel{background:#16222f;border:1px solid #2b3f52;border-radius:14px;padding:24px}
+.field{display:flex;gap:9px}.field input{flex:1;padding:15px;border-radius:9px;border:1px solid #3a556e;background:#0b121b;color:#fff;font-size:17px;font-family:inherit;min-width:0}
+.field button{background:#22364a;color:#d7e6f2;border:1px solid #3a556e;border-radius:9px;padding:0 17px;font-weight:700;cursor:pointer}
+.meter{height:16px;background:#0b121b;border-radius:9px;overflow:hidden;margin:18px 0 8px}
+.meter i{display:block;height:100%;width:0;background:#c0392b;transition:width .25s,background .25s}
+#verdict{font-size:20px;font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.box{background:#0b121b;border:1px solid #24384c;border-radius:11px;padding:16px}
+.box b.big{display:block;font-size:26px;color:#35c48d;margin-top:5px}
+ul{list-style:none;padding:0;margin:16px 0 0;line-height:2}
+li{color:#7e96ab}li.pass{color:#35c48d}li::before{content:"[ ] "}li.pass::before{content:"[x] "}
+.warn{color:#ffb35c;min-height:22px;font-weight:700}
+.privacy{background:#12291f;border-left:4px solid #35c48d;padding:13px 16px;border-radius:0 9px 9px 0;font-family:Arial;font-size:14px;line-height:1.55;margin-top:20px}
+footer{text-align:center;padding:24px;color:#6f8aa3;font:13px Arial}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header>
+<svg class="logo" viewBox="0 0 64 64" aria-label="Password Strength Checker logo"><path d="M32 5l20 7v16c0 15-9 25-20 31C21 53 12 43 12 28V12z" fill="#16222f" stroke="#35c48d" stroke-width="3"/><rect x="23" y="28" width="18" height="15" rx="3" fill="#35c48d"/><path d="M26 28v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#35c48d" stroke-width="4"/><circle cx="32" cy="35" r="3" fill="#0e1620"/></svg>
+<div><h1>#10 Password Strength Checker <span class="badge">Beginner</span></h1><div style="color:#8fb0c9">Entropy, crack-time estimate and a criteria checklist — computed locally.</div></div>
+</header>
+<main><div class="panel">
+<label for="pw"><b>Type a password to test</b></label>
+<div class="field" style="margin-top:9px">
+<input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your password stays on this device">
+<button id="toggle" type="button">Show</button>
+<button id="clear" type="button">Clear</button>
+</div>
+<div class="meter"><i id="bar"></i></div>
+<div id="verdict">Start typing...</div>
+<p class="warn" id="warn"></p>
+<div class="grid">
+<div class="box">Entropy (approx.)<b class="big" id="entropy">0 bits</b><small>Higher is harder to guess.</small></div>
+<div class="box">Estimated crack time<b class="big" id="crack">—</b><small>Offline attack at 10 billion guesses/sec, average case.</small></div>
+<div class="box">Length<b class="big" id="len">0</b><small>Long passphrases beat short complex ones.</small></div>
+<div class="box">Character pool<b class="big" id="pool">0</b><small>Possible characters per position.</small></div>
+</div>
+<ul id="checks">
+<li data-check="len8">At least 8 characters</li>
+<li data-check="len12">At least 12 characters</li>
+<li data-check="lower">Lowercase letter (a-z)</li>
+<li data-check="upper">Uppercase letter (A-Z)</li>
+<li data-check="digit">Number (0-9)</li>
+<li data-check="symbol">Symbol (! @ # $ ...)</li>
+<li data-check="nospace">No spaces at start/end</li>
+<li data-check="notcommon">Not a common / predictable password</li>
+</ul>
+<div class="privacy"><b>Privacy:</b> your password is never stored, never sent anywhere, and is wiped from the page when you press Clear or close the tab. This page works fully offline. Still, the safest habit is to test a <i>similar</i> password rather than your real one on any checker.</div>
+</div></main>
+<footer>Built by MITHAIGHAR TOUFIQ</footer>
+<script>
+"use strict";
+const COMMON=["password","123456","123456789","qwerty","abc123","password1","12345678","111111","123123","admin","letmein","welcome","monkey","dragon","football","iloveyou","sunshine","princess","toufiq","india","cricket","1234567890","qwerty123","1q2w3e","654321","superman","batman","login","passw0rd","starwars","freedom","whatever","trustno1","baseball","master","killer","hunter","charlie","jordan","michael","shadow","ashley","bailey","pepper","1234","12345","1234567","1234567891"];
+const $=id=>document.getElementById(id);
+function poolSize(pw){
+  let pool=0;
+  if(/[a-z]/.test(pw))pool+=26;
+  if(/[A-Z]/.test(pw))pool+=26;
+  if(/[0-9]/.test(pw))pool+=10;
+  if(/[^a-zA-Z0-9\s]/.test(pw))pool+=33;
+  if(/\s/.test(pw))pool+=1;
+  return pool;
+}
+function penalties(pw){
+  // Return {bits, warnings[]} — subtract entropy for predictable patterns.
+  let bits=0;const warnings=[];
+  const lower=pw.toLowerCase();
+  if(COMMON.some(c=>lower===c||lower.startsWith(c))){
+    bits+=40;warnings.push("This is (or starts with) a very common password — attackers try these first.");
+  }
+  if(/(.)\1{2,}/.test(pw)){bits+=8;warnings.push("Repeated characters (aaa, 111) add almost no strength.");}
+  const seqs=["abcdefghijklmnopqrstuvwxyz","0123456789","qwertyuiop","asdfghjkl","zxcvbnm"];
+  for(const s of seqs){
+    for(let i=0;i+3<s.length;i++){
+      const chunk=s.slice(i,i+4);
+      if(lower.includes(chunk)||lower.includes([...chunk].reverse().join(""))){
+        bits+=10;warnings.push("Keyboard/alphabet sequences (abcd, 1234, qwerty) are guessed early.");i=s.length;break;
+      }
+    }
+    if(warnings.length&&bits>=10&&seqs.indexOf(s)>=0&&warnings.some(w=>w.includes("sequences")))break;
+  }
+  if(/^(19|20)\d\d$/.test(pw)||/(19|20)\d\d/.test(pw)&&pw.length<=10){
+    bits+=6;warnings.push("Years/dates are easy to guess — avoid birth years.");
+  }
+  if(/^[A-Z][a-z]+\d{1,4}[!@#$]?$/.test(pw)){
+    bits+=12;warnings.push("Capitalised-word + digits + symbol is the most common human pattern.");
+  }
+  return{bits,warnings};
+}
+function formatTime(seconds){
+  if(!isFinite(seconds)||seconds>3.15e18)return "longer than the age of the universe";
+  if(seconds<1)return "instantly";
+  const units=[["second",1],["minute",60],["hour",3600],["day",86400],["year",31557600],
+               ["thousand years",3.15576e10],["million years",3.15576e13],["billion years",3.15576e16]];
+  let chosen=units[0];
+  for(const u of units){if(seconds>=u[1])chosen=u;}
+  const val=seconds/chosen[1];
+  const shown=val>=100?Math.round(val).toLocaleString("en-IN"):val.toFixed(1);
+  return "about "+shown+" "+chosen[0]+(val>=2&&!chosen[0].endsWith("s")?"s":"");
+}
+function analyse(){
+  const pw=$("pw").value;
+  const pool=poolSize(pw);
+  let entropy=pw.length&&pool?pw.length*Math.log2(pool):0;
+  const pen=penalties(pw);
+  entropy=Math.max(0,entropy-pen.bits);
+  const checks={
+    len8:pw.length>=8,len12:pw.length>=12,
+    lower:/[a-z]/.test(pw),upper:/[A-Z]/.test(pw),
+    digit:/[0-9]/.test(pw),symbol:/[^a-zA-Z0-9\s]/.test(pw),
+    nospace:pw.length>0&&pw===pw.trim(),
+    notcommon:pw.length>0&&!COMMON.some(c=>pw.toLowerCase()===c||pw.toLowerCase().startsWith(c))
+  };
+  document.querySelectorAll("#checks li").forEach(li=>{
+    li.classList.toggle("pass",!!checks[li.dataset.check]);
+  });
+  let label,color,pct;
+  if(!pw.length){label="Start typing...";color="#c0392b";pct=0;}
+  else if(entropy<28){label="Very weak";color="#c0392b";pct=14;}
+  else if(entropy<45){label="Weak";color="#e67e22";pct=32;}
+  else if(entropy<65){label="Fair";color="#f1c40f";pct=52;}
+  else if(entropy<90){label="Strong";color="#7db35c";pct=74;}
+  else if(entropy<120){label="Very strong";color="#35c48d";pct=90;}
+  else{label="Excellent";color="#35c48d";pct=100;}
+  $("bar").style.width=pct+"%";$("bar").style.background=color;
+  $("verdict").textContent=pw.length?label:"Start typing...";
+  $("verdict").style.color=color;
+  $("entropy").textContent=Math.round(entropy)+" bits";
+  $("len").textContent=pw.length;
+  $("pool").textContent=pool;
+  // Average crack time: half the keyspace at 1e10 guesses/sec.
+  $("crack").textContent=pw.length?formatTime(Math.pow(2,entropy-1)/1e10):"—";
+  $("warn").textContent=pen.warnings[0]||"";
+}
+$("pw").addEventListener("input",analyse);
+$("toggle").onclick=()=>{
+  const show=$("pw").type==="password";
+  $("pw").type=show?"text":"password";
+  $("toggle").textContent=show?"Hide":"Show";
+  $("pw").focus();
+};
+$("clear").onclick=()=>{$("pw").value="";analyse();$("pw").focus();};
+analyse();
+</script></body></html>
