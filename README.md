@@ -26,7 +26,7 @@ Check password strength locally: entropy estimate, crack-time estimate and a cri
 
 ```mermaid
 flowchart LR
-    A[User] --> B[10 Password Strength Checker (Beginner)]
+    A[User] --> B["10 Password Strength Checker (Beginner)"]
     B --> C[Core Features]
     C --> D[Result]
 ```
